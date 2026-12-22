@@ -15,6 +15,8 @@ html, body {
   cursor: grab;
 }
 #stage:active { cursor: grabbing; }
+/* The canvas is the display's shape while a hologram is showing. */
+.hologram #stage { width: 100vw !important; height: 100vh !important; object-fit: contain; }
 
 #ui {
   position: fixed;

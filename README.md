@@ -63,8 +63,24 @@ A recovery screen handles graphics initialization failure and context loss. Cont
 | N | Toggle particle nebula |
 | L | Toggle microphone lyric recognition |
 | 3 | Toggle side-by-side stereo |
-| [ / ] | Adjust stereo eye separation |
+| [ / ] | Adjust stereo eye separation, or hologram depth |
 | R | Reset tempo and beat confidence |
+
+## Looking Glass holographic display
+
+With a Looking Glass display attached, [Looking Glass Bridge](https://lookingglassfactory.com/software/looking-glass-bridge) running and Chrome installed:
+
+```bash
+npm run lookingglass
+```
+
+The controls open on your main screen and the hologram opens fullscreen on the display. Choose music as usual; cameras, the automatic director and shortcuts all work. **Ctrl+C** closes both.
+
+You can also use **View & sound → Looking Glass** in Chrome on any copy of the app. Allow window management when asked, then double-click the new window to make it fullscreen; it must be fullscreen for the lens pattern to line up.
+
+- **[** and **]** reduce and increase depth. Less depth is sharper.
+- The ship being followed, or the leader, stays in focus on the surface of the display. The scene is drawn as 66 views on a Looking Glass Go; other models use the layout Bridge reports.
+- Bloom, chromatic fringing and on-screen lyrics appear only in the normal view.
 
 ## Development
 
@@ -91,6 +107,7 @@ GitHub Actions runs tests and builds before deploying pushes to `main` to GitHub
 | Simulation and rendering | `src/render/simulation.ts`, `quality.ts`, `pipeline.ts`, `stereo.ts` |
 | Scene and flight | `src/scene/terrain.ts`, `landscape.ts`, `ship.ts`, `shipRender.ts`, `flock.ts`, `trails.ts`, `mood.ts` |
 | Cinematography | `src/camera/director.ts`, `update.ts`, `modes.ts`, `rhyme.ts`, `orbit.ts` |
+| Looking Glass output | `src/hologram/`, `scripts/looking-glass.mjs` |
 | UI and preferences | `src/ui/`, `src/input/keys.ts`, `index.html`, `src/style.css` |
 | Regression checks | `tests/*.test.mjs` |
 
