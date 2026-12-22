@@ -10,6 +10,7 @@ export const dom = {
   tabBtn:   document.getElementById('tab')     as HTMLButtonElement,
   stereoBtn: document.getElementById('stereo') as HTMLButtonElement,
   vrBtn:    document.getElementById('vr')      as HTMLButtonElement | null,
+  hologramBtn: document.getElementById('hologram') as HTMLButtonElement,
   lyricsBtn: document.getElementById('lyrics') as HTMLButtonElement,
   debugBtn: document.getElementById('debug')   as HTMLButtonElement,
   uiEl:     document.getElementById('ui')      as HTMLDivElement,

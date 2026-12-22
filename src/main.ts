@@ -19,6 +19,7 @@ import { upcomingCue } from './audio/trackFeatures.ts';
 import { parseLrc, lyricAt, type LyricLine } from './audio/lrc.ts';
 import { createDemoFile } from './audio/demo.ts';
 import { installXr } from './xr/session.ts';
+import { installHologram } from './hologram/session.ts';
 import { arrowKeys, installKeyHandlers } from './input/keys.ts';
 import {
   installInteractionTracking, updateUiVisibility, updateBpmReadout, updateDebugPanel,
@@ -370,6 +371,11 @@ installKeyHandlers({
   toggleStereo: () => setStereo(!stereo.enabled),
   toggleLyrics: () => setLyricsEnabled(!lyrics.enabled),
   nudgeEyeSep: (delta) => {
+    if (pipeline.hologram) {
+      pipeline.hologram.depth = Math.max(0, Math.min(1, pipeline.hologram.depth + delta));
+      statusEl.textContent = `hologram depth ${pipeline.hologram.depth.toFixed(2)}`;
+      return;
+    }
     stereo.camera.eyeSep = Math.max(0.05, Math.min(2.0, stereo.camera.eyeSep + delta));
     statusEl.textContent = `eyeSep ${stereo.camera.eyeSep.toFixed(2)}`;
   },
@@ -671,6 +677,12 @@ function simulate(dt: number, t: number): void {
   debugPanel.update(lyrics, lyricNote);
 
 }
+/** A hologram focuses on the ship being followed, or else the leader. The
+ *  cockpit view has no ship in front of it. */
+function hologramSubject(): THREE.Vector3 | null {
+  if (cameraSel.modes[cameraSel.currentIdx].kind === 'cockpit') return null;
+  return ships[Math.max(0, getTrackedShipIdx(cameraSel))].group.position;
+}
 let lastFrameAt: number | null = null;
 let lastDpr = window.devicePixelRatio;
 let lastUiAt = 0;
@@ -706,7 +718,7 @@ function animate(): void {
   const gpuMs = gpuTimer.poll();
   if (gpuMs !== null) timing.gpuMs = gpuMs;
   gpuTimer.begin();
-  renderFrame(pipeline, scene, camera, elapsed);
+  renderFrame(pipeline, scene, camera, elapsed, hologramSubject());
   gpuTimer.end();
   camera.position.copy(currentCameraPosition); camera.quaternion.copy(currentCameraQuaternion);
   camera.fov = currentFov;
@@ -755,6 +767,9 @@ installXr({
   renderer, camera, cameraSel, director, stereo, setStereo,
   stereoBtn, vrBtn: dom.vrBtn, statusEl,
 });
+
+// ----- Looking Glass holographic display -----
+installHologram({ pipeline, scene, button: dom.hologramBtn, stereo, setStereo, statusEl });
 
 // ----- resize -----
 window.addEventListener('resize', () => {

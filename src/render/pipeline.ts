@@ -17,6 +17,7 @@ import {
 } from '../constants.ts';
 import type { StereoState } from './stereo.ts';
 import { HybridRenderPass } from './stereo.ts';
+import type { Hologram } from '../hologram/output.ts';
 import { createQuality, QUALITY_LEVELS, type Quality } from './quality.ts';
 
 /** three's OutputPass (tone mapping + colour space) with a chromatic
@@ -67,6 +68,8 @@ export type RenderPipeline = {
   composer: EffectComposer;
   bloom: ScaledBloomPass;
   output: ChromaticOutputPass;
+  /** Set while a Looking Glass display is showing the scene. */
+  hologram: Hologram | null;
 };
 
 export function createRenderPipeline(
@@ -110,7 +113,7 @@ export function createRenderPipeline(
   const output = new ChromaticOutputPass();
   composer.addPass(output);
 
-  const pipeline = { renderer, composer, bloom, output, quality: createQuality() };
+  const pipeline = { renderer, composer, bloom, output, hologram: null, quality: createQuality() };
   resizePipeline(pipeline, window.innerWidth, window.innerHeight);
   return pipeline;
 }
@@ -155,14 +158,18 @@ export function updatePostFx(pipeline: RenderPipeline, input: PostFxInput): void
 }
 
 /** Render-call dispatch: bypass composer when WebXR is presenting (the
- *  headset handles per-eye stereo + projection itself). */
+ *  headset handles per-eye stereo + projection itself) or a hologram is.
+ *  `subject` is what a hologram keeps in focus. */
 export function renderFrame(
   pipeline: RenderPipeline,
   scene: THREE.Scene,
   camera: THREE.PerspectiveCamera,
   dt: number,
+  subject: THREE.Vector3 | null = null,
 ): void {
-  if (pipeline.renderer.xr.isPresenting) {
+  if (pipeline.hologram) {
+    pipeline.hologram.render(camera, subject, dt);
+  } else if (pipeline.renderer.xr.isPresenting) {
     pipeline.renderer.render(scene, camera);
   } else {
     pipeline.composer.render(dt);
@@ -171,6 +178,7 @@ export function renderFrame(
 
 /** One sizing path for startup, resize, DPR changes and adaptive quality. */
 export function resizePipeline(p: RenderPipeline, width: number, height: number): void {
+  if (p.hologram) return; // the canvas matches the display, not the window
   const quality = QUALITY_LEVELS[p.quality.level];
   const dpr = Math.min(window.devicePixelRatio || 1, 1.5) * quality.pixelScale;
   p.renderer.setPixelRatio(dpr);
